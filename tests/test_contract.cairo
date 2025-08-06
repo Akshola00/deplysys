@@ -27,15 +27,34 @@ fn test_deploy_main_contract() {
     let main_contract_address = deploy_main_contract();
     println!("main_contract_address: {:?}", main_contract_address);
     let instance = ISimpleContractDispatcher{contract_address: main_contract_address};
-    instance.deploy_child_contract(1);
+    instance.deploy_child_contract(1, 1);
     let group_contract_address = instance.get_group_contract_address(1);
     println!("group_contract_address: {:?}", group_contract_address);
-    let instance_counter = ICounterDispatcher{contract_address: group_contract_address};
-    let mut counter = instance_counter.get_count();
-    instance_counter.increase();
-    counter = instance_counter.get_count();
-    println!("counter: {:?}", counter);
-    instance_counter.decrease();
-    counter = instance_counter.get_count();
-    println!("counter: {:?}", counter);
+    instance.deploy_child_contract(2, 2);
+    let group_contract_address_2 = instance.get_group_contract_address(2);
+    println!("group_contract_address_2: {:?}", group_contract_address_2);
+    instance.deploy_child_contract(3, 3);
+    let group_contract_address_3 = instance.get_group_contract_address(3);
+    println!("group_contract_address_3: {:?}", group_contract_address_3);
+    instance.deploy_child_contract(4, 4);
+    let group_contract_address_4 = instance.get_group_contract_address(4);
+    println!("group_contract_address_4: {:?}", group_contract_address_4);
+    instance.deploy_child_contract(5, 5);
+    let group_contract_address_5 = instance.get_group_contract_address(5);
+    println!("group_contract_address_5: {:?}", group_contract_address_5);
+
+    let instance_counter_1 = ICounterDispatcher{contract_address: group_contract_address};
+    
+    assert_eq!(instance_counter_1.get_count(), 1);
+    instance_counter_1.increase();
+    assert_eq!(instance_counter_1.get_count(), 2);
+    instance_counter_1.decrease();
+    assert_eq!(instance_counter_1.get_count(), 1);
+
+    let instance_counter_2 = ICounterDispatcher{contract_address: group_contract_address_2};
+    assert_eq!(instance_counter_2.get_count(), 2);
+    instance_counter_2.increase();
+    assert_eq!(instance_counter_2.get_count(), 3);
+    instance_counter_2.decrease();
+    assert_eq!(instance_counter_2.get_count(), 2);
 }

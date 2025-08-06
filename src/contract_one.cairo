@@ -4,7 +4,7 @@ use starknet::ContractAddress;
 #[starknet::interface]
 pub trait ISimpleContract<TContractState> {
     fn get_child_contract_class_hash(self: @TContractState) -> ClassHash;
-    fn deploy_child_contract(ref self: TContractState, group_id: u256);
+    fn deploy_child_contract(ref self: TContractState, group_id: felt252, number: felt252);
     fn get_group_contract_address(self: @TContractState, group_id: u256) -> ContractAddress;
 }
 
@@ -37,12 +37,12 @@ use starknet::ClassHash;
             self.child_contract_class_hash.read()
         }
 
-        fn deploy_child_contract(ref self: ContractState, group_id: u256) {
+        fn deploy_child_contract(ref self: ContractState, group_id: felt252, number: felt252) {
             let mut constructor_calldata: Array::<felt252> = array![];
-            (3).serialize(ref constructor_calldata);
+            (number).serialize(ref constructor_calldata);
 
             let (counter_address_for_group, _): (ContractAddress, Span<felt252>) = deploy_syscall(self.child_contract_class_hash.read(), 0, constructor_calldata.span(), false).unwrap();
-            self.group.write(group_id, counter_address_for_group);   
+            self.group.write(group_id.try_into().unwrap(), counter_address_for_group);   
         }
 
         fn get_group_contract_address(self: @ContractState, group_id: u256) -> ContractAddress {
